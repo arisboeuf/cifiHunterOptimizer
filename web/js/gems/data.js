@@ -132,12 +132,14 @@ export const GU_DEFS = {
         { from: 40, factor: 1.2 },
       ],
       stacking: "multi",
+      perLevelBase: 4,
+      effectLabel: "Cells per GU level",
       effect: "×4 Cells per GU level",
     },
-    { id: "shards", name: "Shards Multi Bonus", fromQ: 2, max: 999, base: 2, multi: 1.8, scales: EXODUS_LATE, stacking: "multi", effect: "×5 Shards per GU level" },
-    { id: "rp", name: "RP Bonus", fromQ: 3, max: 999, base: 500, multi: 1.9, scales: EXODUS_LATE, stacking: "multi", effect: "×8 RP per GU level" },
-    { id: "mp", name: "MP Bonus", fromQ: 4, max: 999, base: 1e4, multi: 2, scales: EXODUS_LATE, stacking: "multi", effect: "×4 Mod Points per GU level" },
-    { id: "ap", name: "AP Bonus", fromQ: 4, max: 999, base: 1e6, multi: 2.1, scales: EXODUS_LATE, stacking: "multi", effect: "×1.6 Academy Points per GU level" },
+    { id: "shards", name: "Shards Multi Bonus", fromQ: 2, max: 999, base: 2, multi: 1.8, scales: EXODUS_LATE, stacking: "multi", perLevelBase: 5, effectLabel: "Shards per GU level", effect: "×5 Shards per GU level" },
+    { id: "rp", name: "RP Bonus", fromQ: 3, max: 999, base: 500, multi: 1.9, scales: EXODUS_LATE, stacking: "multi", perLevelBase: 8, effectLabel: "RP per GU level", effect: "×8 RP per GU level" },
+    { id: "mp", name: "MP Bonus", fromQ: 4, max: 999, base: 1e4, multi: 2, scales: EXODUS_LATE, stacking: "multi", perLevelBase: 4, effectLabel: "Mod Points per GU level", effect: "×4 Mod Points per GU level" },
+    { id: "ap", name: "AP Bonus", fromQ: 4, max: 999, base: 1e6, multi: 2.1, scales: EXODUS_LATE, stacking: "multi", perLevelBase: 1.6, effectLabel: "Academy Points per GU level", effect: "×1.6 Academy Points per GU level" },
   ],
   Temporality: [
     { id: "mp_loop", name: "MP (Loop Mods) Bonus", fromQ: 1, max: 50, base: 1.5, multi: 1.5, scales: TEMP_MP_LATE, stacking: "additive", effect: "+1% MP per GU level per Loop Mod" },
@@ -176,6 +178,8 @@ export const GU_DEFS = {
         { from: 40, factor: 2 },
       ],
       stacking: "multi",
+      perLevelBase: 1.07,
+      effectLabel: "Borge Loot per GU level",
       effect: "×1.07 Borge Loot per GU level",
     },
     {
@@ -192,14 +196,16 @@ export const GU_DEFS = {
         { from: 40, factor: 1.5 },
       ],
       stacking: "multi",
+      perLevelBase: 1.04,
+      effectLabel: "Ozzy Loot per GU level",
       effect: "×1.04 Ozzy Loot per GU level",
     },
-    { id: "catchup", name: "Catch-Up Power (Borge/Ozzy)", fromQ: 3, max: 5, base: 1, multi: 100, stacking: "multi", effect: "×1.08 ATK Power & Speed per level (until Frogbloth/Benchy)" },
+    { id: "catchup", name: "Catch-Up Power (Borge/Ozzy)", fromQ: 3, max: 5, base: 1, multi: 100, stacking: "multi", perLevelBase: 1.08, effectLabel: "ATK Power & Speed per level (until Frogbloth/Benchy)", effect: "×1.08 ATK Power & Speed per level (until Frogbloth/Benchy)" },
   ],
   Creation: [
-    { id: "mech_cap", name: "Mechs Bonus Cap", fromQ: 1, max: 999, base: 1, multi: 10, stacking: "multi", effect: "×1e8 Mech bonus cap per GU level" },
-    { id: "hardware", name: "Hardware Bonus", fromQ: 2, max: 999, base: 1e3, multi: 3, scales: [{ from: 15, factor: 1.05 }], stacking: "multi", effect: "×10 Hardware tech output per GU level" },
-    { id: "software", name: "Software Bonus", fromQ: 2, max: 999, base: 1e4, multi: 4, scales: [{ from: 15, factor: 1.05 }], stacking: "multi", effect: "×50 Software tech output per GU level" },
+    { id: "mech_cap", name: "Mechs Bonus Cap", fromQ: 1, max: 999, base: 1, multi: 10, stacking: "multi", perLevelBase: 1e8, effectLabel: "Mech bonus cap per GU level", effect: "×1e8 Mech bonus cap per GU level" },
+    { id: "hardware", name: "Hardware Bonus", fromQ: 2, max: 999, base: 1e3, multi: 3, scales: [{ from: 15, factor: 1.05 }], stacking: "multi", perLevelBase: 10, effectLabel: "Hardware tech output per GU level", effect: "×10 Hardware tech output per GU level" },
+    { id: "software", name: "Software Bonus", fromQ: 2, max: 999, base: 1e4, multi: 4, scales: [{ from: 15, factor: 1.05 }], stacking: "multi", perLevelBase: 50, effectLabel: "Software tech output per GU level", effect: "×50 Software tech output per GU level" },
   ],
   Power: [
     {
@@ -316,3 +322,28 @@ export function defaultProgress() {
 
 export const STORAGE_KEY = "cifi_gem_progress_v1";
 export const PLAN_STORAGE_KEY = "cifi_gem_plan_v1";
+
+/**
+ * Gem quality raises a GU's per-level multiplier:
+ * perLevel = base^(0.9 + 0.1 * quality). Quality 1 keeps the wiki base.
+ */
+export function qualityScaledPerLevel(base, quality) {
+  const q = Math.max(1, Math.floor(Number(quality) || 0));
+  return base ** (0.9 + 0.1 * q);
+}
+
+function formatPerLevelMulti(value) {
+  if (!Number.isFinite(value) || value <= 0) return "×?";
+  if (value >= 1e6) {
+    const exp = Math.floor(Math.log10(value));
+    const mant = value / 10 ** exp;
+    return `×${mant.toFixed(2)}e${exp}`;
+  }
+  return `×${value.toFixed(2)}`;
+}
+
+/** Effect text for a GU at the gem's current quality. */
+export function formatGuEffect(def, quality) {
+  if (!(def?.perLevelBase > 0) || !def.effectLabel) return def?.effect || "";
+  return `${formatPerLevelMulti(qualityScaledPerLevel(def.perLevelBase, quality))} ${def.effectLabel}`;
+}

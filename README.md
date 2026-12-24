@@ -24,7 +24,7 @@ This project is **not** a from-scratch combat simulator. The fight math and bala
 
 If a run stages, dies, and loots correctly, that is **their** engine. We only call it from the browser.
 
-See **[docs/mechanics.md](docs/mechanics.md)** for Crit / Multistrike / Charge, **[docs/wasm-combat.md](docs/wasm-combat.md)** for WASM provenance, bridge limits, and why optimizer compares are raw numbers (no significance test) while this WASM engine is in use, **[docs/boss-screen.md](docs/boss-screen.md)** for the First Bosskill Finder and for the stage, loot, and bosses/day funnel, and **[docs/cifi-toolkit-optimiser.md](docs/cifi-toolkit-optimiser.md)** for how [cifi-toolkit](https://www.cifi-toolkit.com/borge) Generate / Optimise (Boss Kill · Loot) differs from those pushers.
+See **[docs/mechanics.md](docs/mechanics.md)** for Crit / Multistrike / Charge, **[docs/wasm-combat.md](docs/wasm-combat.md)** for WASM provenance, bridge limits, and why optimizer compares are raw numbers (no significance test) while this WASM engine is in use, **[docs/boss-screen.md](docs/boss-screen.md)** for the First Bosskill Finder and for the stage, loot, and bosses/day funnel, **[docs/cifi-toolkit-optimiser.md](docs/cifi-toolkit-optimiser.md)** for how [cifi-toolkit](https://www.cifi-toolkit.com/borge) Generate / Optimise (Boss Kill · Loot) differs from those pushers, and **[docs/cells-gen-multipliers.md](docs/cells-gen-multipliers.md)** for Cells vs generator vs All-Gens multiplier math and cost break-evens.
 
 ### Built in this project
 

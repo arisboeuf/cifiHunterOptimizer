@@ -4,7 +4,7 @@ import {
   GEM_ORDER,
   GU_DEFS,
   QUALITY_CHAIN,
-} from "./data.js?v=engine20";
+} from "./data.js?v=engine21";
 
 /**
  * Cost of purchasing GU level `level` (1-based).

@@ -9,7 +9,8 @@ import {
   UNLOCK_FORK,
   UNLOCK_MAP,
   defaultProgress,
-} from "./data.js?v=engine20";
+  formatGuEffect,
+} from "./data.js?v=engine21";
 import {
   GU_COST_HORIZON,
   activeGemGroups,
@@ -22,7 +23,7 @@ import {
   heatClass,
   heatmapRedMax,
   nextThreeCosts,
-} from "./costs.js?v=engine20";
+} from "./costs.js?v=engine21";
 
 let root = null;
 let progress = defaultProgress();
@@ -79,6 +80,7 @@ function onGemResetClick() {
   preferredNextKey = "";
   saveProgress();
   savePlan();
+  renderUpgradeCards();
   renderStatus();
 }
 
@@ -349,11 +351,12 @@ function renderUpgradeCards() {
         <p class="gem-muted">No costed GU rows modelled yet (effects not fully attested).</p>
       </article>`;
     }
+    const quality = progress.qualities[gem] || 0;
     const rows = defs
       .map(
         (d) => `<div class="gem-upgrade">
         <div class="gem-uhead"><span class="gem-uname">${esc(d.name)}</span><span class="gem-tag">from Q${d.fromQ}</span></div>
-        <div class="gem-effect">${esc(d.effect)}</div>
+        <div class="gem-effect">${esc(formatGuEffect(d, quality))}</div>
         <div class="gem-costline">${esc(guCostSummary(d))}</div>
       </div>`,
       )
@@ -497,7 +500,7 @@ function renderStatus() {
         </div>
       </td>
       ${cells.join("")}
-      <td>${esc(row.def.effect)}</td>
+      <td>${esc(formatGuEffect(row.def, group.quality))}</td>
     </tr>`);
     }
 
@@ -644,7 +647,7 @@ function renderStatus() {
         <tbody>${tableRows.join("")}</tbody>
       </table>
     </div>
-    <p class="gem-muted gem-footnote">OO heatmap is linear from 0 to the Next Gem Quality cost (current red ceiling${nextQ ? `: ${esc(formatOO(nextQ.cost))}` : ""}). Costs at or above that ceiling are full red. GU costs follow Adam’s gem planner (base × multi, then extra scaling after the listed level breakpoints). Gem Node costs are fixed wiki values. Wiki: <a href="https://cifi.game-vault.net/wiki/Ouroboros_Gems_Collection" target="_blank" rel="noopener">Ouroboros Gems Collection</a>.</p>
+    <p class="gem-muted gem-footnote">OO heatmap is linear from 0 to the Next Gem Quality cost (current red ceiling${nextQ ? `: ${esc(formatOO(nextQ.cost))}` : ""}). Costs at or above that ceiling are full red. GU costs follow Adam’s gem planner (base × multi, then extra scaling after the listed level breakpoints). Per-level × multipliers include the gem’s current quality. Gem Node costs are fixed wiki values. Wiki: <a href="https://cifi.game-vault.net/wiki/Ouroboros_Gems_Collection" target="_blank" rel="noopener">Ouroboros Gems Collection</a>.</p>
   `;
 
   el.querySelectorAll(".gem-q-edit [data-act]").forEach((btn) => {
@@ -658,6 +661,7 @@ function renderStatus() {
       progress.qualities[gem] = n;
       pruneUpgradesForQuality(gem);
       saveProgress();
+      renderUpgradeCards();
       renderStatus();
     });
   });

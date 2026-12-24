@@ -1,0 +1,19 @@
+---
+description: Answer CIFI Cells / gen / All-Gens multiplier and cost-efficiency questions from the repo math notes
+alwaysApply: true
+---
+
+# Cells / gen multiplier questions
+
+When the user asks about Cells, one generator, All-Gens, OO efficiency, or break-even upgrade cost, read and follow `docs/cells-gen-multipliers.md`. Do the arithmetic; do not re-derive the model from scratch.
+
+Core conversions (long-run Cells):
+
+- \(\times M\) Cells = \(\times M\)
+- \(\times M\) on any **one** gen = \(\times M\) Cells
+- \(\times A\) All-Gens = \(A^{G}\) Cells, with \(G=8\) for MK8 and \(G=9\) for MK9
+- Default \(G=8\) unless the user says MK9 is unlocked
+
+Cost efficiency for multiplicative bonuses: \(\ln(\text{Cells-eq}) / \text{cost}\).
+
+Break-even cost of B vs A: \(\text{cost}_A \times \ln(\text{eq}_B) / \ln(\text{eq}_A)\).

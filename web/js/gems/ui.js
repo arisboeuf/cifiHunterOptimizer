@@ -9,7 +9,7 @@ import {
   UNLOCK_FORK,
   UNLOCK_MAP,
   defaultProgress,
-} from "./data.js";
+} from "./data.js?v=engine20";
 import {
   GU_COST_HORIZON,
   activeGemGroups,
@@ -18,10 +18,11 @@ import {
   formatOO,
   formatOOExact,
   gemNodesUnlocked,
+  guCostSummary,
   heatClass,
   heatmapRedMax,
   nextThreeCosts,
-} from "./costs.js";
+} from "./costs.js?v=engine20";
 
 let root = null;
 let progress = defaultProgress();
@@ -353,13 +354,13 @@ function renderUpgradeCards() {
         (d) => `<div class="gem-upgrade">
         <div class="gem-uhead"><span class="gem-uname">${esc(d.name)}</span><span class="gem-tag">from Q${d.fromQ}</span></div>
         <div class="gem-effect">${esc(d.effect)}</div>
-        <div class="gem-costline">Lv1: ${esc(formatOO(d.base))} · cost multi ×${d.multi}</div>
+        <div class="gem-costline">${esc(guCostSummary(d))}</div>
       </div>`,
       )
       .join("");
     return `<article class="gem-card${dim}" data-gem="${gem}">
       <h3>${gem} GUs</h3>
-      <div class="gem-quality-line">Early-level formulas from SirRed v0.018</div>
+      <div class="gem-quality-line">GU costs from Adam’s gem planner, including high-level extra scaling</div>
       ${rows}
     </article>`;
   }).join("");
@@ -643,7 +644,7 @@ function renderStatus() {
         <tbody>${tableRows.join("")}</tbody>
       </table>
     </div>
-    <p class="gem-muted gem-footnote">OO heatmap is linear from 0 to the Next Gem Quality cost (current red ceiling${nextQ ? `: ${esc(formatOO(nextQ.cost))}` : ""}). Costs at or above that ceiling are full red. GU costs use SirRed v0.018 early formulas (base × multi^(level−1)); high-level extra scaling is not modelled. Gem Node costs are fixed wiki values. Wiki: <a href="https://cifi.game-vault.net/wiki/Ouroboros_Gems_Collection" target="_blank" rel="noopener">Ouroboros Gems Collection</a>.</p>
+    <p class="gem-muted gem-footnote">OO heatmap is linear from 0 to the Next Gem Quality cost (current red ceiling${nextQ ? `: ${esc(formatOO(nextQ.cost))}` : ""}). Costs at or above that ceiling are full red. GU costs follow Adam’s gem planner (base × multi, then extra scaling after the listed level breakpoints). Gem Node costs are fixed wiki values. Wiki: <a href="https://cifi.game-vault.net/wiki/Ouroboros_Gems_Collection" target="_blank" rel="noopener">Ouroboros Gems Collection</a>.</p>
   `;
 
   el.querySelectorAll(".gem-q-edit [data-act]").forEach((btn) => {
@@ -786,7 +787,7 @@ function renderHorizonTable(horizonRows) {
     <details class="gem-collapse" id="gemCostHorizon" ${guHorizonOpen ? "open" : ""}>
       <summary>Next ${GU_COST_HORIZON} GU costs per active upgrade</summary>
       <div class="gem-collapse-body">
-        <p class="gem-muted">Same SirRed early formulas as above — one column per upcoming single-level purchase. Tap OO amounts to add them to your Traversal plan.</p>
+        <p class="gem-muted">Same planner costs as above, including extra high-level scaling — one column per upcoming single-level purchase. Tap OO amounts to add them to your Traversal plan.</p>
         <div class="gem-table-wrap">
           <table class="gem-table gem-horizon-table">
             <thead>

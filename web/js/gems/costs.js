@@ -4,12 +4,44 @@ import {
   GEM_ORDER,
   GU_DEFS,
   QUALITY_CHAIN,
-} from "./data.js";
+} from "./data.js?v=engine20";
 
-/** Cost of purchasing GU level `level` (1-based), using SirRed early formula. */
+/**
+ * Cost of purchasing GU level `level` (1-based).
+ * Starts at `base`, then multiplies by the current step factor for each prior level.
+ * `scales` entries raise that factor once the owned level reaches `from`
+ * (the next purchase is the first one that uses the higher multi).
+ */
 export function guCost(def, level) {
   if (level < 1) return 0;
-  return def.base * def.multi ** (level - 1);
+  let cost = def.base;
+  let step = def.multi;
+  const scales = def.scales || [];
+  let si = 0;
+  for (let owned = 1; owned < level; owned++) {
+    while (si < scales.length && owned >= scales[si].from) {
+      step *= scales[si].factor;
+      si += 1;
+    }
+    cost *= step;
+  }
+  return cost;
+}
+
+/** Short English cost-line for GU cards. */
+export function guCostSummary(def) {
+  const bits = [`Lv1: ${formatOO(def.base)}`, `cost multi ×${def.multi}`];
+  let step = def.multi;
+  for (const scale of def.scales || []) {
+    step *= scale.factor;
+    bits.push(`×${trimMulti(step)} after Lv${scale.from}`);
+  }
+  return bits.join(" · ");
+}
+
+function trimMulti(n) {
+  const rounded = Math.round(n * 1e6) / 1e6;
+  return String(rounded);
 }
 
 /** Default horizon for the expandable “next N costs” table. */

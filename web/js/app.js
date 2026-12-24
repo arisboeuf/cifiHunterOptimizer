@@ -13,7 +13,7 @@ import {
 import { downloadJson, formatDuration, validateBudgets, discardOverBudgetSpend } from "./build.js?v=engine17";
 import { bossHpRemaining, findFirstBossKill, findPushBuild, marginalInscryptionGains, marginalRelicGemGains, marginalStatGains, normalizeBossStages } from "./optimize.js?v=engine17";
 import { drawBarChart, drawEmpty, drawOddsChart, drawReviveChart } from "./charts.js?v=engine17";
-import { initGemsModule } from "./gems/ui.js?v=engine17";
+import { initGemsModule } from "./gems/ui.js?v=engine20";
 import { initMechsModule, persistMechsState } from "./mechs/ui.js?v=engine17";
 import { initTrModule, persistTrState } from "./tr/ui.js?v=engine19";
 

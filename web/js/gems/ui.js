@@ -6,11 +6,10 @@ import {
   QUALITY_COSTS,
   QUALITY_UNLOCKS,
   STORAGE_KEY,
-  UNLOCK_FORK,
   UNLOCK_MAP,
   defaultProgress,
   formatGuEffect,
-} from "./data.js?v=engine21";
+} from "./data.js?v=engine22";
 import {
   GU_COST_HORIZON,
   activeGemGroups,
@@ -23,7 +22,7 @@ import {
   heatClass,
   heatmapRedMax,
   nextThreeCosts,
-} from "./costs.js?v=engine21";
+} from "./costs.js?v=engine22";
 
 let root = null;
 let progress = defaultProgress();
@@ -273,12 +272,8 @@ function renderMap() {
         .join("")}</div>`,
     );
   });
-  parts.push(`<div class="gem-arrow-down">↓</div>`);
   parts.push(
-    `<div class="gem-fork">${UNLOCK_FORK.map((n) => nodeHtml(n)).join("")}</div>`,
-  );
-  parts.push(
-    `<p class="gem-map-note">Further quality tiers exist; SirRed v0.018 does not model all of them as a strict cross-gem chain. Costs and GUs are listed below.</p>`,
+    `<p class="gem-map-note">Order follows the cheapest quality whose prerequisites are met. Equal costs list Exodus before Creation. Cross-gem gates are marked on the node.</p>`,
   );
   map.innerHTML = parts.join("");
 
@@ -406,7 +401,7 @@ function renderStatus() {
 
   const validPlanIds = new Set();
 
-  let nextHtml = `<div class="gem-next-quality"><div class="gem-muted">No further quality in the modelled early chain.</div></div>`;
+  let nextHtml = `<div class="gem-next-quality"><div class="gem-muted">No further gem quality left to buy.</div></div>`;
   if (nextQ) {
     // Keep every reachable quality purchasable in the plan while one is focused.
     for (const opt of nextOptions) {
@@ -830,8 +825,8 @@ function shellHtml() {
   return `
     <div class="gem-hero">
       <h2>Ouroboros Gem Progression</h2>
-      <p class="gem-muted">Edit your gem qualities and GU levels below — next three upgrade costs and the next unlockable quality update live. Unlock chain from SirRed Gem Costings v0.018; effects cross-checked with the 2026 wiki where available.</p>
-      <div class="gem-note"><b>Version note:</b> SirRed v0.018 marks itself as unmaintained and points to Adam’s newer planner. Cross-gem gates here follow <b>Planner v0.018 logic</b>.</div>
+      <p class="gem-muted">Edit your gem qualities and GU levels below — next three upgrade costs and the next unlockable quality update live. Quality costs and gates follow Adam’s gem planner and the community Gems sheet; effects are cross-checked with the wiki and patch notes.</p>
+      <div class="gem-note"><b>Order:</b> Next Gem Quality is always the cheapest unlock whose prerequisites are met. After Exodus Q3 the two 200k qualities come first (Exodus Q4, then Creation Q2). Once Creation Q2 is owned, Creation Q3 (400k) is next, then Power Q1 (150m).</div>
     </div>
     <section class="gem-section gem-status-section gem-status-top" id="gemStatus"></section>
     <div class="gem-toolbar" id="gemFilters" role="toolbar" aria-label="Filter gems"></div>

@@ -4,7 +4,8 @@ import {
   GEM_ORDER,
   GU_DEFS,
   QUALITY_CHAIN,
-} from "./data.js?v=engine21";
+  qualityRequirementLabel,
+} from "./data.js?v=engine22";
 
 /**
  * Cost of purchasing GU level `level` (1-based).
@@ -179,7 +180,7 @@ function enrichNextQuality(node, blocked, blockReason) {
     blocked: !!blocked,
     blockReason: blockReason || null,
     requirementMet: !blocked,
-    requirementLabel: node.req ? `${node.req.gem} Q${node.req.quality}` : "None",
+    requirementLabel: qualityRequirementLabel(node),
     unlocksLabel: guDef ? guDef.name : null,
     guEffect: guDef ? guDef.effect : null,
     firstGuCosts: firstGu,
@@ -187,13 +188,15 @@ function enrichNextQuality(node, blocked, blockReason) {
 }
 
 /**
- * All quality unlocks that are currently reachable (req met, not yet owned).
- * After Exodus Q3 this includes Exodus Q4, Creation Q2, and Power Q1 together.
+ * Quality unlocks that are currently reachable (gates met, not yet owned).
+ * Sorted by OO cost, then GEM_ORDER. After Exodus Q3 this can include
+ * Exodus Q4 and Creation Q2 together (both 200k); cheapest default is Exodus Q4.
  */
 export function findNextQualities(progress) {
   const out = [];
   for (const node of QUALITY_CHAIN) {
     if (qualityOwned(progress, node.gem, node.quality)) continue;
+    if (node.quality > 1 && !qualityOwned(progress, node.gem, node.quality - 1)) continue;
     if (node.req && !qualityOwned(progress, node.req.gem, node.req.quality)) continue;
     if (node.guGate && !guOwned(progress, node.guGate.gem, node.guGate.id, node.guGate.level)) {
       out.push(

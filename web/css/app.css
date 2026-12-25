@@ -1457,21 +1457,21 @@ body[data-module="mechs"] .app-header p {
 .gem-map {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.45rem;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: rgba(14, 27, 45, 0.78);
-  overflow: auto;
+  overflow-x: auto;
 }
 
 .gem-map-row {
   display: flex;
   align-items: stretch;
-  justify-content: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  min-width: max-content;
 }
 
 .gem-arrow,
@@ -2103,7 +2103,7 @@ button.oo-tap.is-planned {
   }
 
   .gem-map {
-    align-items: flex-start;
+    align-items: stretch;
   }
 
   .gem-node {
